@@ -18,7 +18,7 @@ jobs:
       - uses: actions/setup-python@v5
         with:
           python-version: "3.12"
-      - run: pip install evalforge
+      - run: pip install "git+https://github.com/kirtanbhatt10/EvalForge"  # not yet on PyPI
       # Exit code 1 when a configured quality gate or the regression check fails.
       - run: evalforge run --dataset regression.jsonl
       - run: evalforge security scan --i-am-authorized --fail-on critical
