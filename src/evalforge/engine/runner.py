@@ -10,6 +10,7 @@ import asyncio
 import random
 from collections.abc import AsyncIterator, Awaitable, Callable, Iterable
 from dataclasses import dataclass
+from typing import Any
 
 from evalforge.core.models import (
     CaseResult,
@@ -106,7 +107,7 @@ class ExperimentRunner:
 
     async def run_case(self, case: TestCase) -> CaseResult:
         store = self.settings.store_raw_io
-        base = {
+        base: dict[str, Any] = {
             "case_id": case.id,
             "tags": case.tags,
             "input": case.input if store else None,
