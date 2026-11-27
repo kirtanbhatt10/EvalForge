@@ -235,6 +235,26 @@ class ExperimentSummary(BaseModel):
     retries: int
     cost_is_estimate: bool = True
 
+    def __str__(self) -> str:
+        def ms(v: float | None) -> str:
+            return "n/a" if v is None else f"{v:.0f}ms"
+
+        lines = [
+            f"cases: {self.total_cases}  passed: {self.passed}  failed: {self.failed}  "
+            f"errors: {self.errored}  needs_review: {self.needs_review}  "
+            f"pass_rate: {self.pass_rate:.1%}",
+            f"latency p50/p95: {ms(self.latency_p50_ms)}/{ms(self.latency_p95_ms)}  "
+            f"tokens in/out: {self.input_tokens}/{self.output_tokens}  "
+            f"est. cost: ${self.total_cost_usd:.4f}",
+        ]
+        for name, m in self.metrics.items():
+            mean = "n/a" if m.mean is None else f"{m.mean:.3f}"
+            lines.append(
+                f"  {name:<24} [{m.kind.value:<13}] mean={mean}  pass={m.pass_rate:.1%}  "
+                f"n={m.count}" + (f"  errors={m.errors}" if m.errors else "")
+            )
+        return "\n".join(lines)
+
 
 class RunSettings(BaseModel):
     concurrency: int = Field(default=4, ge=1, le=64)
