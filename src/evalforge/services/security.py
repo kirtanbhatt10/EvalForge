@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import builtins
 from datetime import UTC, datetime
 from typing import Any
 
@@ -62,10 +63,10 @@ class SecurityService:
         self,
         project_ref: str,
         model_name: str,
-        suites: list[str] | None,
+        suites: builtins.list[str] | None,
         *,
         authorized_by: str,
-        custom_suites: list[SecuritySuite] | None = None,
+        custom_suites: builtins.list[SecuritySuite] | None = None,
     ) -> str:
         resolved = resolve_suites(suites, custom_suites)
         with self.db.session() as s:
@@ -95,7 +96,7 @@ class SecurityService:
             scan.status = "running"
             authorized = bool(scan.authorized_by)
         provider = build_provider(spec)
-        findings: list[FindingResult] = []
+        findings: builtins.list[FindingResult] = []
         error = None
         try:
             scanner = SecurityScanner(
@@ -141,7 +142,7 @@ class SecurityService:
         return summary
 
     @staticmethod
-    def _get(s, scan_id: str) -> SecurityScan:  # type: ignore[no-untyped-def]
+    def _get(s, scan_id: str) -> SecurityScan:
         scan = s.get(SecurityScan, scan_id)
         if scan is None:
             raise NotFoundError(f"security scan '{scan_id}' not found")
@@ -155,10 +156,10 @@ class SecurityService:
         self,
         project_id: str | None = None,
         *,
-        project_ids: list[str] | None = None,
+        project_ids: builtins.list[str] | None = None,
         limit: int = 50,
         offset: int = 0,
-    ) -> tuple[list[dict[str, Any]], int]:
+    ) -> tuple[builtins.list[dict[str, Any]], int]:
         with self.db.session() as s:
             q = select(SecurityScan)
             if project_id:
@@ -176,7 +177,7 @@ class SecurityService:
         result: str | None = None,
         severity: str | None = None,
         category: str | None = None,
-    ) -> list[dict[str, Any]]:
+    ) -> builtins.list[dict[str, Any]]:
         with self.db.session() as s:
             q = select(SecurityFinding).where(SecurityFinding.scan_id == scan_id)
             if result:
