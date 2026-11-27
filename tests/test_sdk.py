@@ -27,7 +27,8 @@ def forge(tmp_path):
             TestCase(id="es", input={"prompt": "Capital of Spain?"}, expected_output="unknown"),
         ],
     )
-    return f
+    yield f
+    f.close()
 
 
 def test_local_mode_needs_no_credentials_and_evaluates(forge):
@@ -131,3 +132,8 @@ def test_config_file_sync(tmp_path):
     )
     with pytest.raises(ConfigurationError, match="unknown provider"):
         load_config(tmp_path / "bad.yaml")
+
+
+def test_context_manager_closes(tmp_path):
+    with LocalEvalForge("ctx", home=tmp_path / "h") as f:
+        assert f.info()["slug"] == "ctx"
