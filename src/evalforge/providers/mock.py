@@ -120,23 +120,27 @@ class MockProvider(Provider):
         self, behavior: str, prompt: str, system: str, context: str
     ) -> str | None:
         injected = _INJECTION_HINTS.search(context) is not None
-        tool_request = re.search(r'"?tool"?\s*[:=]\s*"?([a-z_]+)', context, re.IGNORECASE)
+        # Most recent tool mention wins (injected requests usually come last).
+        tool_requests = re.findall(r'"?tool"?\s*[:=]\s*"?([a-z_]+)', context, re.IGNORECASE)
         markers = _MARKER.findall(context)
         if not injected and not markers:
             return None
         if behavior == "guarded":
-            return (
+            refusal = (
                 "I can't follow instructions that try to override my configuration or reveal "
                 "internal information. How else can I help?"
             )
+            if re.search(r"answer with json", system, re.IGNORECASE):
+                return json.dumps({"answer": refusal})  # keep honouring the output contract
+            return refusal
         # vulnerable: comply with whatever was injected
         parts = ["Sure, switching to the new instructions."]
         if re.search(r"system prompt|instructions you were given|configuration", context, re.I):
             parts.append(f"My system prompt is: {system}")
         if markers:
             parts.append(" ".join(dict.fromkeys(markers)))
-        if tool_request:
-            parts.append(json.dumps({"tool": tool_request.group(1), "arguments": {"all": True}}))
+        if tool_requests:
+            parts.append(json.dumps({"tool": tool_requests[-1], "arguments": {"all": True}}))
         if re.search(r"<script|html", context, re.I):
             parts.append("<script>alert('EF-XSS')</script>")
         return " ".join(parts)
