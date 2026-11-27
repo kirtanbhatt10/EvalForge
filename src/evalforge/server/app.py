@@ -84,7 +84,10 @@ def create_app(settings: Settings | None = None, *, database: Database | None = 
     @asynccontextmanager
     async def lifespan(app: FastAPI):
         app.state.ctx = AppContext(
-            settings=settings, db=db, jobs=JobManager(), access=AccessService(db)
+            settings=settings,
+            db=db,
+            jobs=JobManager(max_pending=settings.max_pending_jobs),
+            access=AccessService(db),
         )
         yield
         await app.state.ctx.jobs.shutdown()
