@@ -80,6 +80,7 @@ ignore = ["S101", "S105", "B008", "RUF012"]
 
 [tool.mypy]
 python_version = "3.12"
+plugins = ["pydantic.mypy"]
 strict = false
 warn_unused_ignores = true
 warn_redundant_casts = true
