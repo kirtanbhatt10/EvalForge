@@ -1,0 +1,64 @@
+@import "@fontsource/ibm-plex-sans/400.css";
+@import "@fontsource/ibm-plex-sans/500.css";
+@import "@fontsource/ibm-plex-sans/600.css";
+@import "@fontsource/ibm-plex-mono/400.css";
+
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+/* Theme tokens as RGB triplets so Tailwind opacity modifiers work. */
+:root {
+  --base: 245 246 248;
+  --surface: 255 255 255;
+  --raised: 238 240 243;
+  --line: 222 226 232;
+  --ink: 22 26 32;
+  --muted: 96 105 118;
+  --heat: 214 120 22;
+  --pass: 22 150 102;
+  --fail: 214 52 58;
+  --review: 124 92 230;
+  --k-det: 14 132 156;
+  --k-heu: 168 124 10;
+  --k-model: 140 92 222;
+  --k-human: 22 150 102;
+}
+
+.dark {
+  --base: 22 26 32;
+  --surface: 29 34 42;
+  --raised: 37 43 52;
+  --line: 43 50 60;
+  --ink: 231 234 239;
+  --muted: 140 149 163;
+  --heat: 242 154 56;
+  --pass: 53 191 138;
+  --fail: 239 83 88;
+  --review: 168 139 250;
+  --k-det: 94 196 214;
+  --k-heu: 233 196 106;
+  --k-model: 180 140 242;
+  --k-human: 53 191 138;
+}
+
+html { font-family: "IBM Plex Sans", system-ui, sans-serif; font-feature-settings: "tnum" 1; }
+body { -webkit-font-smoothing: antialiased; }
+
+:focus-visible { outline: 2px solid rgb(var(--heat)); outline-offset: 2px; border-radius: 3px; }
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { animation-duration: 0.01ms !important; transition-duration: 0.01ms !important; }
+}
+
+@layer components {
+  .panel { @apply rounded-md border border-line bg-surface; }
+  .th { @apply px-3 py-2 text-left text-2xs font-medium text-muted; }
+  .td { @apply px-3 py-2 align-top text-sm; }
+  .field { @apply h-9 w-full rounded border border-line bg-canvas px-2.5 text-sm text-ink placeholder:text-muted/70; }
+  .label { @apply mb-1 block text-xs font-medium text-muted; }
+}
+
+/* Verdict strip cells reveal once on load: the page's single orchestrated motion. */
+@keyframes cell-in { from { opacity: 0; transform: scaleY(0.4); } to { opacity: 1; transform: none; } }
+.cell-in { animation: cell-in 360ms cubic-bezier(.2,.7,.2,1) both; }
