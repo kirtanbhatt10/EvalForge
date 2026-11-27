@@ -33,6 +33,7 @@ class Settings(BaseSettings):
     default_timeout_s: float = 60.0
     max_dataset_cases: int = 50_000
     max_case_bytes: int = 256 * 1024
+    max_pending_jobs: int = 100
 
     # Privacy / retention
     store_raw_io: bool = True
