@@ -91,7 +91,7 @@ class AnalyticsService:
     def overview(self, project_ids: list[str] | None) -> dict[str, Any]:
         with self.db.session() as s:
 
-            def scoped(q, col):  # type: ignore[no-untyped-def]
+            def scoped(q, col):
                 return q.where(col.in_(project_ids)) if project_ids is not None else q
 
             exps = list(
@@ -106,8 +106,9 @@ class AnalyticsService:
                 (e.summary or {}).get("failed", 0) + (e.summary or {}).get("errored", 0)
                 for e in exps
             )
-            rates = [(e.summary or {}).get("pass_rate") for e in exps]
-            rates = [r for r in rates if r is not None]
+            rates: list[float] = [
+                float(r) for e in exps if (r := (e.summary or {}).get("pass_rate")) is not None
+            ]
             findings = (
                 s.scalar(
                     scoped(
