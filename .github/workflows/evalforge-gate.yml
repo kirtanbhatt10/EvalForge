@@ -1,0 +1,54 @@
+# Demo E: an EvalForge quality gate in CI, using the deterministic mock provider.
+# The candidate (prompt v2) is EXPECTED to fail the gate; this job asserts that the
+# gate blocks it, and that the fixed prompt (v3) passes the regression suite.
+name: EvalForge quality gate (demo)
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  gate:
+    runs-on: ubuntu-latest
+    env:
+      EVALFORGE_HOME: ${{ github.workspace }}/.evalforge
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+          cache: pip
+      - run: pip install -e .
+      - name: Prepare demo project
+        run: evalforge demo --dir demo --scenario A
+      - name: Baseline run (prompt v1) must pass the gate
+        working-directory: demo
+        run: evalforge --json run --model support-v1 --dataset customer-support -o ../baseline.json
+      - name: Candidate run (prompt v2) must be blocked by the gate
+        working-directory: demo
+        run: |
+          set +e
+          evalforge run --model support-v2 --dataset customer-support --baseline latest-success
+          code=$?
+          echo "exit code: $code"
+          test "$code" = "1"
+      - name: Save failures and verify the fixed prompt passes the regression suite
+        working-directory: demo
+        run: |
+          evalforge regression save --experiment latest --suite ci
+          evalforge regression run --suite ci --model support-v3
+      - name: Export report
+        if: always()
+        working-directory: demo
+        run: evalforge report export latest -f markdown -o ../evalforge-report.md
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: evalforge-report
+          path: |
+            evalforge-report.md
+            baseline.json
