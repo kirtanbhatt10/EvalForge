@@ -12,6 +12,7 @@ from sqlalchemy.orm import Session
 from evalforge.core.models import ModelConfig, ProviderSpec
 from evalforge.errors import ConflictError, NotFoundError
 from evalforge.storage.models import ModelConfiguration, Project, ProviderConfiguration
+from evalforge.utils.redact import redact_mapping
 
 _SLUG = re.compile(r"^[a-z0-9][a-z0-9\-]{0,98}[a-z0-9]$|^[a-z0-9]$")
 
@@ -46,7 +47,8 @@ def provider_dict(p: ProviderConfiguration) -> dict[str, Any]:
         # Only whether the variable is set is ever reported, never its value.
         "api_key_configured": bool(p.api_key_env and os.environ.get(p.api_key_env)),
         "timeout_s": p.timeout_s,
-        "options": p.options or {},
+        # Options may contain user-supplied headers; never echo secret-looking values.
+        "options": redact_mapping(p.options or {}),
     }
 
 
