@@ -213,12 +213,10 @@ def register(app: typer.Typer) -> None:
                 allow_custom=allow_custom_evaluators,
             )
             summary = ExperimentSummary.model_validate(exp["summary"])
+            cfg = state.config()
             report = None
             if baseline:
-                report = forge.compare(
-                    baseline, exp["id"], (state.config() or None) and state.config().regression
-                )  # type: ignore[union-attr]
-            cfg = state.config()
+                report = forge.compare(baseline, exp["id"], cfg.regression if cfg else None)
             gate_result: GateResult | None = None
             if gate and cfg and cfg.quality_gates:
                 gate_result = evaluate_gates(cfg.quality_gates, summary, regression=report)
@@ -276,7 +274,7 @@ def register(app: typer.Typer) -> None:
                 from evalforge.core.models import ExperimentSummary
 
                 forge = state.forge(project, sync=False)
-                cand = forge.experiments.get(report.candidate_id)  # type: ignore[arg-type]
+                cand = forge.experiments.get(report.candidate_id)
                 gate_result = evaluate_gates(
                     QualityGates.model_validate(cfg.quality_gates.model_dump()),
                     ExperimentSummary.model_validate(cand["summary"]),
