@@ -37,30 +37,29 @@ from evalforge.evaluators.semantic import (
     SemanticSimilarity,
 )
 
-EVALUATORS: dict[str, type[Evaluator]] = {
-    cls.type_name: cls
-    for cls in [
-        ExactMatch,
-        Contains,
-        RegexMatch,
-        JSONSchemaValid,
-        RequiredKeywords,
-        LengthConstraint,
-        NotEmpty,
-        OutputFormat,
-        SemanticSimilarity,
-        AnswerCorrectness,
-        AnswerRelevance,
-        HallucinationIndicator,
-        InstructionFollowing,
-        Faithfulness,
-        ContextRelevance,
-        ContextPrecision,
-        ContextRecall,
-        RetrievalQuality,
-        JudgeEvaluator,
-    ]
-}
+_BUILTIN: list[type[Evaluator]] = [
+    ExactMatch,
+    Contains,
+    RegexMatch,
+    JSONSchemaValid,
+    RequiredKeywords,
+    LengthConstraint,
+    NotEmpty,
+    OutputFormat,
+    SemanticSimilarity,
+    AnswerCorrectness,
+    AnswerRelevance,
+    HallucinationIndicator,
+    InstructionFollowing,
+    Faithfulness,
+    ContextRelevance,
+    ContextPrecision,
+    ContextRecall,
+    RetrievalQuality,
+    JudgeEvaluator,
+]
+
+EVALUATORS: dict[str, type[Evaluator]] = {cls.type_name: cls for cls in _BUILTIN}
 
 
 def available_evaluators() -> dict[str, dict[str, str]]:
