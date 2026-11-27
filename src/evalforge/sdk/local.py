@@ -125,6 +125,16 @@ class LocalEvalForge:
             p = ps.get_or_create(project) if create else ps.get(project)
             self.project_id, self.project = p.id, p.slug
 
+    def close(self) -> None:
+        """Release database connections. Also called when used as a context manager."""
+        self.db.close()
+
+    def __enter__(self) -> LocalEvalForge:
+        return self
+
+    def __exit__(self, *exc: object) -> None:
+        self.close()
+
     # ------------------------------------------------------------------ config
 
     @classmethod
