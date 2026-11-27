@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import builtins
 import re
 from typing import Any
 
@@ -90,7 +91,7 @@ class ProjectService:
         except NotFoundError:
             return self.create(kw.pop("name", ref), slug=slugify(ref), **kw)
 
-    def list(self, *, ids: list[str] | None = None) -> list[Project]:
+    def list(self, *, ids: builtins.list[str] | None = None) -> builtins.list[Project]:
         q = select(Project).order_by(Project.created_at.desc())
         if ids is not None:
             q = q.where(Project.id.in_(ids))
@@ -125,7 +126,7 @@ class ProjectService:
         self.s.flush()
         return row
 
-    def providers(self, project: Project) -> list[ProviderConfiguration]:
+    def providers(self, project: Project) -> builtins.list[ProviderConfiguration]:
         return list(
             self.s.scalars(
                 select(ProviderConfiguration)
@@ -145,7 +146,7 @@ class ProjectService:
         return ProviderSpec(
             name=row.name,
             type=row.type,
-            base_url=row.base_url,  # type: ignore[arg-type]
+            base_url=row.base_url,
             api_key_env=row.api_key_env,
             timeout_s=row.timeout_s,
             options=row.options or {},
@@ -177,7 +178,7 @@ class ProjectService:
         self.s.flush()
         return row
 
-    def models(self, project: Project) -> list[ModelConfig]:
+    def models(self, project: Project) -> builtins.list[ModelConfig]:
         rows = self.s.scalars(
             select(ModelConfiguration)
             .where(ModelConfiguration.project_id == project.id)
