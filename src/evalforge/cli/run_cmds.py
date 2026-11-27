@@ -262,9 +262,13 @@ def register(app: typer.Typer) -> None:
         baseline: str = typer.Option("previous", help="id | latest-success | previous"),
         candidate: str = typer.Option("latest", help="id | latest"),
         project: str | None = typer.Option(None, "--project", "-p"),
-        fail_on_regression: bool = typer.Option(True, "--fail-on-regression/--no-fail"),
+        fail_on_regression: bool = typer.Option(
+            True,
+            "--fail-on-regression/--no-fail",
+            help="Exit 1 on a regression or failed gate; --no-fail only reports",
+        ),
     ) -> None:
-        """Compare two runs. Exits 1 when the candidate regressed."""
+        """Compare two runs. Exits 1 when the candidate regressed or gates fail."""
         state = get_state(ctx)
         with handle_errors(state):
             _, report = compare_runs(state, project, baseline, candidate)
@@ -281,14 +285,28 @@ def register(app: typer.Typer) -> None:
                     regression=report,
                 )
 
+            forge_ = state.forge(project, sync=False)
+            datasets = {
+                forge_.experiments.get(x)["reproducibility"].get("dataset_name")
+                for x in (report.baseline_id, report.candidate_id)
+            }
+            warning = (
+                f"runs used different datasets ({', '.join(sorted(map(str, datasets)))}); "
+                "only cases with the same id are compared"
+                if len(datasets) > 1
+                else None
+            )
+
             def human() -> None:
+                if warning:
+                    state.out.print(f"[yellow]warning:[/] {warning}")
                 render.comparison(state.out, report)
                 if gate_result:
                     render.gates(state.out, gate_result)
 
-            state.emit({"regression": report, "gates": gate_result}, human)
-            failed = (fail_on_regression and report.regressed) or (
-                gate_result is not None and not gate_result.passed
+            state.emit({"regression": report, "gates": gate_result, "warning": warning}, human)
+            failed = fail_on_regression and (
+                report.regressed or (gate_result is not None and not gate_result.passed)
             )
             if failed:
                 raise typer.Exit(Exit.CHECK_FAILED)
