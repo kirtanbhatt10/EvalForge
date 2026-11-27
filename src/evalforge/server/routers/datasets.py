@@ -122,9 +122,11 @@ def import_version(
         else parse_json(body.content, **limits)
     )
     with ctx.db.session() as s:
+        row = s.get(Dataset, ds.id)
+        assert row is not None
         v = DatasetService(s).add_version(
-            s.get(Dataset, ds.id),
-            cases,  # type: ignore[arg-type]
+            row,
+            cases,
             note=body.note or f"imported {body.format}",
         )
         return version_dict(v)
