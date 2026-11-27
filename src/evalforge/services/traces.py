@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import builtins
 from typing import Any
 
 from sqlalchemy import func, select
@@ -21,7 +22,7 @@ def _row_to_trace(row: AgentTrace) -> Trace:
         trace_id=row.trace_id,
         run_id=row.run_id,
         name=row.name,
-        status=row.status,  # type: ignore[arg-type]
+        status=row.status,
         input=row.input,
         output=row.output,
         started_at=row.started_at,
@@ -32,7 +33,7 @@ def _row_to_trace(row: AgentTrace) -> Trace:
                 span_id=sp.span_id,
                 parent_span_id=sp.parent_span_id,
                 name=sp.name,
-                kind=sp.kind,  # type: ignore[arg-type]
+                kind=sp.kind,
                 started_at=sp.started_at,
                 ended_at=sp.ended_at,
                 input=sp.input,
@@ -101,11 +102,11 @@ class TraceService:
         self,
         project_id: str | None = None,
         *,
-        project_ids: list[str] | None = None,
+        project_ids: builtins.list[str] | None = None,
         offset: int = 0,
         limit: int = 50,
         status: str | None = None,
-    ) -> tuple[list[dict[str, Any]], int]:
+    ) -> tuple[builtins.list[dict[str, Any]], int]:
         with self.db.session() as s:
             q = select(AgentTrace)
             if project_id:
