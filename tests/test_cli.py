@@ -62,7 +62,7 @@ def test_compare_and_regression_flow(workdir):
     assert res.exit_code == 1
     report = json.loads(res.output)["regression"]
     assert report["regressed"] and report["new_failures"][0]["case_id"] == "capital"
-    assert invoke("compare", "--no-fail", ok=False).exit_code in (0, 1)
+    assert invoke("compare", "--no-fail").exit_code == 0  # report-only, even with failing gates
 
     saved = json.loads(invoke("--json", "regression", "save", "--suite", "core").output)
     assert saved[0]["case_id"] == "capital"
