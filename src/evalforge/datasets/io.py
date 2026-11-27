@@ -77,7 +77,7 @@ def validate_cases(
     return cases
 
 
-def parse_jsonl(text: str, **limits: int) -> list[TestCase]:
+def parse_jsonl(text: str, **limits: Any) -> list[TestCase]:
     raw: list[Any] = []
     errors: list[str] = []
     for lineno, line in enumerate(text.splitlines(), start=1):
@@ -93,7 +93,7 @@ def parse_jsonl(text: str, **limits: int) -> list[TestCase]:
     return validate_cases(raw, location="record", **limits)
 
 
-def parse_json(text: str, **limits: int) -> list[TestCase]:
+def parse_json(text: str, **limits: Any) -> list[TestCase]:
     try:
         data = json.loads(text)
     except json.JSONDecodeError as exc:
@@ -109,7 +109,7 @@ def parse_json(text: str, **limits: int) -> list[TestCase]:
     return validate_cases(data, **limits)
 
 
-def load_dataset_file(path: str | Path, **limits: int) -> list[TestCase]:
+def load_dataset_file(path: str | Path, **limits: Any) -> list[TestCase]:
     p = Path(path)
     if not p.is_file():
         raise DatasetValidationError(f"Dataset file not found: {p}")
