@@ -48,10 +48,10 @@ class ActiveTrace:
             span.ended_at = utcnow()
             _current_span.reset(token)
 
-    def tool(self, tool_name: str, *, args: Any = None, **fields: Any):  # type: ignore[no-untyped-def]
+    def tool(self, tool_name: str, *, args: Any = None, **fields: Any):
         return self.span(tool_name, kind="tool", tool_name=tool_name, tool_args=args, **fields)
 
-    def llm(self, name: str, *, model: str | None = None, **fields: Any):  # type: ignore[no-untyped-def]
+    def llm(self, name: str, *, model: str | None = None, **fields: Any):
         return self.span(name, kind="llm", model=model, **fields)
 
 
