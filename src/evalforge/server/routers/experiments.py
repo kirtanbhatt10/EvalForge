@@ -3,7 +3,7 @@
 from __future__ import annotations
 
 import uuid
-from typing import Any
+from typing import Any, cast
 
 from fastapi import APIRouter, Query
 from fastapi.responses import PlainTextResponse
@@ -16,7 +16,7 @@ from evalforge.server.schemas import ArenaRun, CompareRequest, EvaluationRun, Pa
 from evalforge.services.datasets import DatasetService
 from evalforge.services.experiments import ExperimentService
 from evalforge.services.projects import ProjectService
-from evalforge.services.reports import comparison_markdown, experiment_markdown, render
+from evalforge.services.reports import Format, comparison_markdown, experiment_markdown, render
 from evalforge.services.security import SecurityService
 
 router = APIRouter(tags=["experiments"])
@@ -311,10 +311,10 @@ def compare_export(
         render(
             report.model_dump(mode="json"),
             comparison_markdown(report),
-            format,
+            cast(Format, format),
             "EvalForge regression report",
         )
-    )  # type: ignore[arg-type]
+    )
 
 
 @router.get("/reports")
