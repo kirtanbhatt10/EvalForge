@@ -175,6 +175,9 @@ class Experiment(TimestampMixin, Base):
     error: Mapped[str | None] = mapped_column(Text, nullable=True)
     started_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True), nullable=True)
     finished_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True), nullable=True)
+    # Outcome of the quality gates evaluated for this run (None = gates not evaluated).
+    gate_passed: Mapped[bool | None] = mapped_column(Boolean, nullable=True, index=True)
+    gate_result: Mapped[dict[str, Any] | None] = mapped_column(JSON, nullable=True)
 
     results: Mapped[list[ExperimentResult]] = relationship(
         back_populates="experiment", cascade="all, delete-orphan"
