@@ -36,7 +36,7 @@ def list_traces(
     return Page(items=items, total=total, offset=offset, limit=limit)
 
 
-def _get(ctx: Ctx, principal: CurrentPrincipal, trace_id: str):  # type: ignore[no-untyped-def]
+def _get(ctx: Ctx, principal: CurrentPrincipal, trace_id: str):
     project_id, trace = TraceService(ctx.db).get(trace_id)
     if not principal.can_access(project_id):
         raise NotFoundError(f"trace '{trace_id}' not found")
@@ -61,4 +61,4 @@ def analyze(
 
 @router.get("/{trace_id}/export")
 def export(trace_id: str, ctx: Ctx, principal: CurrentPrincipal) -> dict[str, Any]:
-    return _get(ctx, principal, trace_id).model_dump(mode="json")  # type: ignore[no-any-return]
+    return _get(ctx, principal, trace_id).model_dump(mode="json")
