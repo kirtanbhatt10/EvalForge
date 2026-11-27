@@ -25,13 +25,12 @@ def suites(ctx: typer.Context) -> None:
         name: {"tests": len(s.tests), "description": s.description}
         for name, s in builtin_suites().items()
     }
-    state.emit(
-        data,
-        lambda: [
+
+    def human() -> None:
+        for n, d in data.items():
             state.out.print(f"  [bold]{n:<20}[/] {d['tests']:>2} tests  [dim]{d['description']}[/]")
-            for n, d in data.items()
-        ],
-    )
+
+    state.emit(data, human)
 
 
 @app.command("scan")
