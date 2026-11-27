@@ -213,3 +213,14 @@ async def test_missing_env_key_is_configuration_error(monkeypatch):
     p = build_provider(ProviderSpec(name="a", type="anthropic", api_key_env="NOPE_KEY"))
     with pytest.raises(ConfigurationError, match="NOPE_KEY"):
         await p.complete(req())
+
+
+async def test_mock_system_match_models_prompt_changes():
+    rules = [
+        {"match": "refund", "system_match": "five words", "response": "Refunds: soon."},
+        {"match": "refund", "response": "Refunds are processed within 5 business days."},
+    ]
+    p = build_provider(ProviderSpec(name="m", type="mock", options={"rules": rules}))
+    terse = await p.complete(req("refund?", system="Answer in five words max."))
+    full = await p.complete(req("refund?", system="Be thorough."))
+    assert terse.text == "Refunds: soon." and "business days" in full.text
