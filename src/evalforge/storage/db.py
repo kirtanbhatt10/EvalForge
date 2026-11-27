@@ -41,6 +41,10 @@ class Database:
         cfg.set_main_option("sqlalchemy.url", self.url.replace("%", "%%"))
         command.upgrade(cfg, "head")
 
+    def close(self) -> None:
+        """Release all pooled connections."""
+        self.engine.dispose()
+
     @contextmanager
     def session(self) -> Iterator[Session]:
         """Transactional scope: commits on success, rolls back on any exception."""
