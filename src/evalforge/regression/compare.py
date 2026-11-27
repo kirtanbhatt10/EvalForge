@@ -145,9 +145,9 @@ def compare(
     # ---- metric aggregates
     deltas: list[MetricDelta] = []
     for name in sorted(set(baseline_summary.metrics) | set(candidate_summary.metrics)):
-        b = baseline_summary.metrics.get(name)
-        c = candidate_summary.metrics.get(name)
-        bm, cm = (b.mean if b else None), (c.mean if c else None)
+        b_agg = baseline_summary.metrics.get(name)
+        c_agg = candidate_summary.metrics.get(name)
+        bm, cm = (b_agg.mean if b_agg else None), (c_agg.mean if c_agg else None)
         delta = None if bm is None or cm is None else cm - bm
         category = metric_category(name)
         regressed = delta is not None and -delta > th.max_metric_drop
