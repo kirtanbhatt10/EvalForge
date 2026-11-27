@@ -90,13 +90,11 @@ def list_cases(
     with handle_errors(state):
         forge = state.forge(project, sync=False)
         rows = forge.regressions.list(forge.project_id, suite)
-        state.emit(
-            rows,
-            lambda: (
-                [
-                    state.out.print(f"  {r['suite']:<12} {r['case_id']:<24} [dim]{r['reason']}[/]")
-                    for r in rows
-                ]
-                or state.out.print("no regression cases saved")
-            ),
-        )
+
+        def human() -> None:
+            if not rows:
+                state.out.print("no regression cases saved")
+            for r in rows:
+                state.out.print(f"  {r['suite']:<12} {r['case_id']:<24} [dim]{r['reason']}[/]")
+
+        state.emit(rows, human)
