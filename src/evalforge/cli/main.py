@@ -12,6 +12,7 @@ import typer
 from evalforge.cli import (
     admin_cmds,
     dataset_cmds,
+    demo_cmds,
     project_cmds,
     regression_cmds,
     report_cmds,
@@ -161,6 +162,7 @@ app.add_typer(admin_cmds.apikey_app, name="apikey")
 app.add_typer(admin_cmds.data_app, name="data")
 run_cmds.register(app)
 admin_cmds.register(app)
+demo_cmds.register(app)
 
 
 if __name__ == "__main__":  # pragma: no cover
