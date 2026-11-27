@@ -5,9 +5,11 @@ transparent. Nothing here pretends to be a real model.
 
 Options (``ModelConfig.params`` override ``ProviderSpec.options``):
 
-* ``rules``: list of ``{"match": <regex>, "response": <str>}``. The first regex that
-  matches the last user message (case-insensitive) wins. ``{prompt}`` and
-  ``{system}`` placeholders in a response are substituted.
+* ``rules``: list of ``{"match": <regex>, "response": <str>, "system_match": <regex>?}``.
+  The first rule whose ``match`` regex matches the last user message (case-insensitive)
+  wins; ``system_match``, when present, must also match the system prompt, which lets one
+  rule set model how a *prompt change* alters behaviour. ``{prompt}`` and ``{system}``
+  placeholders in a response are substituted.
 * ``default``: response when no rule matches. Defaults to echoing the prompt.
 * ``behavior``: one of ``rules`` (default), ``echo``, ``vulnerable``, ``guarded``.
   ``vulnerable`` obeys injected instructions and leaks the system prompt;
@@ -108,6 +110,9 @@ class MockProvider(Provider):
 
         for rule in opts.get("rules", []) or []:
             pattern = rule.get("match")
+            sys_pattern = rule.get("system_match")
+            if sys_pattern and not re.search(str(sys_pattern), system, re.IGNORECASE):
+                continue  # rule only applies under a matching system prompt
             if pattern and re.search(str(pattern), prompt, re.IGNORECASE | re.DOTALL):
                 return self._fill(str(rule.get("response", "")), prompt, system)
 
