@@ -7,6 +7,7 @@ from typing import Any
 import httpx
 
 from evalforge.errors import ProviderError, ProviderTimeoutError, RateLimitError
+from evalforge.providers.netguard import check_url
 from evalforge.utils.redact import redact_text
 
 _MAX_ERROR_BODY = 500
@@ -35,6 +36,7 @@ async def post_json(
 
     Error messages are redacted and truncated so secrets in echoed bodies never surface.
     """
+    check_url(url)  # SSRF guard: blocks metadata/link-local (and private, if configured)
     try:
         response = await client.post(url, json=json, headers=headers, timeout=timeout)
     except httpx.TimeoutException as exc:
