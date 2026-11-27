@@ -370,3 +370,40 @@ def test_demo_seed_only_in_demo_mode(tmp_path):
                 break
             time.sleep(0.2)
         assert demo and demo["environment"] == "demo"
+
+
+def test_provider_options_redacted(tmp_path):
+    with make_client(tmp_path) as c:
+        pid, _ = setup_project(c)
+        c.put(
+            f"/api/v1/projects/{pid}/providers/h",
+            headers=H,
+            json={
+                "name": "h",
+                "type": "http",
+                "options": {
+                    "url": "http://x",
+                    "headers": {"Authorization": "Bearer sk-abcdefghijklmnop12345"},
+                },
+            },
+        )
+        assert "sk-abcdefghijklmnop12345" not in c.get(f"/api/v1/projects/{pid}", headers=H).text
+
+
+async def test_job_queue_is_bounded():
+    import asyncio
+
+    from evalforge.server.jobs import JobManager, JobQueueFull
+
+    jobs = JobManager(max_concurrent=1, max_pending=2)
+    gate = asyncio.Event()
+    jobs.submit("a", gate.wait)
+    jobs.submit("b", gate.wait)
+    with pytest.raises(JobQueueFull):
+        jobs.submit("c", gate.wait)
+    gate.set()
+    await jobs.wait("a", timeout=2)
+    await jobs.wait("b", timeout=2)
+    await asyncio.sleep(0)
+    jobs.submit("d", gate.wait)  # capacity is released once jobs finish
+    await jobs.shutdown()
