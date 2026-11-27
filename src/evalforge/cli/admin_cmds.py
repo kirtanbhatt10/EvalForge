@@ -10,7 +10,7 @@ apikey_app = typer.Typer(help="Manage API keys for the self-hosted server.", no_
 data_app = typer.Typer(help="Retention and data deletion.", no_args_is_help=True)
 
 
-def _db(state):  # type: ignore[no-untyped-def]
+def _db(state):
     from evalforge.config import get_settings
     from evalforge.storage.db import Database
 
@@ -45,13 +45,15 @@ def apikey_create(
             for ref in project or []:
                 scopes.append(f"project:{ProjectService(s).get(ref).id}")
         token, meta = AccessService(db).create_key(name, scopes)
+
+        def human() -> None:
+            state.out.print(f"[green]created[/] key [bold]{name}[/] scopes={scopes}")
+            state.out.print(f"\n  {token}\n")
+            state.out.print("[yellow]Store it now — it cannot be shown again.[/]")
+
         state.emit(
             {**meta, "key": token},
-            lambda: (
-                state.out.print(f"[green]created[/] key [bold]{name}[/] scopes={scopes}"),
-                state.out.print(f"\n  {token}\n"),
-                state.out.print("[yellow]Store it now — it cannot be shown again.[/]"),
-            ),
+            human,
             redact=False,  # the whole point of this command is to reveal the new key once
         )
 
@@ -63,16 +65,13 @@ def apikey_list(ctx: typer.Context) -> None:
         from evalforge.services.access import AccessService
 
         keys = AccessService(_db(state)).list_keys()
-        state.emit(
-            keys,
-            lambda: [
-                state.out.print(
-                    f"  {k['prefix']}…  {k['name']:<16} {k['scopes']}  "
-                    f"{'[red]revoked[/]' if k['revoked'] else ''}"
-                )
-                for k in keys
-            ],
-        )
+
+        def human() -> None:
+            for k in keys:
+                revoked = "[red]revoked[/]" if k["revoked"] else ""
+                state.out.print(f"  {k['prefix']}…  {k['name']:<16} {k['scopes']}  {revoked}")
+
+        state.emit(keys, human)
 
 
 @apikey_app.command("revoke")
