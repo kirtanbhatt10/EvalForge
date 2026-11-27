@@ -33,6 +33,7 @@ from evalforge.evaluators.registry import build_evaluators
 from evalforge.providers.pricing import resolve_pricing
 from evalforge.providers.registry import build_provider
 from evalforge.regression.compare import RegressionReport, RegressionThresholds, compare
+from evalforge.regression.gates import GateResult
 from evalforge.services.datasets import DatasetService
 from evalforge.services.projects import ProjectService
 from evalforge.storage.db import Database
@@ -104,6 +105,8 @@ def experiment_dict(e: Experiment) -> dict[str, Any]:
         "summary": e.summary,
         "reproducibility": e.reproducibility,
         "error": e.error,
+        "gate_passed": e.gate_passed,
+        "gate_result": e.gate_result,
         "created_at": e.created_at,
         "started_at": e.started_at,
         "finished_at": e.finished_at,
@@ -460,12 +463,23 @@ class ExperimentService:
             return [experiment_dict(e) for e in rows], total
 
     def latest(
-        self, project_id: str, *, status: str | None = None, skip: int = 0, kind: str | None = None
+        self,
+        project_id: str,
+        *,
+        status: str | None = None,
+        skip: int = 0,
+        kind: str | None = None,
+        gate_passed: bool | None = None,
+        exclude: str | None = None,
     ) -> str | None:
         with self.db.session() as s:
             q = select(Experiment.id).where(Experiment.project_id == project_id)
             if status:
                 q = q.where(Experiment.status == status)
+            if gate_passed is not None:
+                q = q.where(Experiment.gate_passed.is_(gate_passed))
+            if exclude:
+                q = q.where(Experiment.id != exclude)
             if kind:
                 q = q.where(Experiment.kind == kind)
             return s.scalar(q.order_by(Experiment.created_at.desc()).offset(skip).limit(1))
@@ -573,6 +587,30 @@ class ExperimentService:
                 baseline_id=baseline_id,
                 candidate_id=candidate_id,
             )
+
+    def record_gate(self, experiment_id: str, result: GateResult) -> None:
+        with self.db.session() as s:
+            exp = self._get(s, experiment_id)
+            exp.gate_passed = result.passed
+            exp.gate_result = result.model_dump(mode="json")
+
+    def resolve_ref(self, project_id: str, ref: str, *, exclude: str | None = None) -> str:
+        """Resolve 'latest', 'previous', 'latest-success' or an id to an experiment id."""
+        completed = ExperimentStatus.COMPLETED.value
+        found: str | None
+        if ref == "latest":
+            found = self.latest(project_id, status=completed, exclude=exclude)
+        elif ref == "previous":
+            found = self.latest(project_id, status=completed, skip=1, exclude=exclude)
+        elif ref == "latest-success":
+            found = self.latest(project_id, status=completed, gate_passed=True, exclude=exclude)
+            if found is None:  # no gated runs yet: fall back to any completed run
+                found = self.latest(project_id, status=completed, exclude=exclude)
+        else:
+            found = self.get(ref, project_id=project_id)["id"]
+        if found is None:
+            raise NotFoundError(f"no experiment matches '{ref}'")
+        return found
 
     def delete(self, experiment_id: str) -> None:
         with self.db.session() as s:
