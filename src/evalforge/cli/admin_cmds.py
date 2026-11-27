@@ -136,14 +136,33 @@ def register(app: typer.Typer) -> None:
     def serve(
         host: str = typer.Option("127.0.0.1", help="Bind address (use 0.0.0.0 only behind auth)"),
         port: int = typer.Option(8000),
+        no_auth: bool = typer.Option(
+            False, "--no-auth", help="Disable API authentication (only allowed on localhost)"
+        ),
         reload: bool = typer.Option(False),
     ) -> None:
         """Start the REST API (and dashboard, if built)."""
+        import os
+
         try:
             import uvicorn
         except ImportError:
             typer.echo("server extras missing: pip install 'evalforge[server]'", err=True)
             raise typer.Exit(Exit.USAGE) from None
+        if no_auth:
+            if host not in {"127.0.0.1", "localhost", "::1"}:
+                typer.echo("--no-auth is only allowed when binding to localhost", err=True)
+                raise typer.Exit(Exit.USAGE)
+            os.environ["EVALFORGE_AUTH_MODE"] = "disabled"
+        elif not os.environ.get("EVALFORGE_ADMIN_API_KEY"):
+            typer.echo(
+                "note: no EVALFORGE_ADMIN_API_KEY set; create keys with "
+                "`evalforge apikey create` or use --no-auth on localhost",
+                err=True,
+            )
+        from evalforge.config import reset_settings_cache
+
+        reset_settings_cache()
         uvicorn.run(
             "evalforge.server.app:create_app", factory=True, host=host, port=port, reload=reload
         )
