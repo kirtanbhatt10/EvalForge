@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import builtins
 import platform
 from collections.abc import Callable, Iterator
 from datetime import UTC, datetime, timedelta
@@ -158,14 +159,14 @@ class ExperimentService:
         project_ref: str,
         dataset_ref: str,
         model_name: str,
-        evaluators: list[dict[str, Any] | Evaluator],
+        evaluators: builtins.list[dict[str, Any] | Evaluator],
         *,
         dataset_version: int | None = None,
         settings: RunSettings | None = None,
         judge_model: str | None = None,
         name: str | None = None,
         group_id: str | None = None,
-        case_ids: list[str] | None = None,
+        case_ids: builtins.list[str] | None = None,
         kind: str = "evaluation",
         allow_custom_code: bool = False,
         base_dir: Path | None = None,
@@ -280,7 +281,7 @@ class ExperimentService:
             pricing=pricing,
         )
         _ACTIVE[experiment_id] = runner
-        buffer: list[CaseResult] = []
+        buffer: builtins.list[CaseResult] = []
         done = 0
 
         def flush() -> None:
@@ -448,8 +449,8 @@ class ExperimentService:
         offset: int = 0,
         limit: int = 50,
         status: str | None = None,
-        project_ids: list[str] | None = None,
-    ) -> tuple[list[dict[str, Any]], int]:
+        project_ids: builtins.list[str] | None = None,
+    ) -> tuple[builtins.list[dict[str, Any]], int]:
         with self.db.session() as s:
             q = select(Experiment)
             if project_id:
@@ -504,7 +505,7 @@ class ExperimentService:
         limit: int = 50,
         status: str | None = None,
         search: str | None = None,
-    ) -> tuple[list[CaseResult], int]:
+    ) -> tuple[builtins.list[CaseResult], int]:
         with self.db.session() as s:
             q = select(ExperimentResult).where(ExperimentResult.experiment_id == experiment_id)
             if status:
