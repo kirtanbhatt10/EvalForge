@@ -78,13 +78,13 @@ def init(
         ds.parent.mkdir(parents=True, exist_ok=True)
         ds.write_text(EXAMPLE_DATASET, "utf-8")
         created.append(str(ds))
-    state.emit(
-        {"created": created, "project": slug},
-        lambda: (
-            [state.out.print(f"[green]created[/] {c}") for c in created],
-            state.out.print("\nnext: [bold]evalforge run[/]  (uses the offline mock provider)"),
-        ),
-    )
+
+    def human() -> None:
+        for c in created:
+            state.out.print(f"[green]created[/] {c}")
+        state.out.print("\nnext: [bold]evalforge run[/]  (uses the offline mock provider)")
+
+    state.emit({"created": created, "project": slug}, human)
 
 
 @app.command()
