@@ -1,0 +1,43 @@
+# Self-hosted EvalForge with PostgreSQL.
+#   cp .env.example .env   # then set EVALFORGE_ADMIN_API_KEY and POSTGRES_PASSWORD
+#   docker compose up --build
+services:
+  postgres:
+    image: postgres:16-alpine
+    environment:
+      POSTGRES_DB: evalforge
+      POSTGRES_USER: evalforge
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?set POSTGRES_PASSWORD in .env}
+    volumes:
+      - pgdata:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U evalforge"]
+      interval: 5s
+      timeout: 3s
+      retries: 20
+    restart: unless-stopped
+
+  api:
+    build: .
+    depends_on:
+      postgres:
+        condition: service_healthy
+    environment:
+      EVALFORGE_DATABASE_URL: postgresql+psycopg://evalforge:${POSTGRES_PASSWORD}@postgres:5432/evalforge
+      EVALFORGE_ADMIN_API_KEY: ${EVALFORGE_ADMIN_API_KEY:?set EVALFORGE_ADMIN_API_KEY in .env}
+      EVALFORGE_CORS_ORIGINS: '["http://localhost:8000"]'
+      EVALFORGE_DEMO_MODE: ${EVALFORGE_DEMO_MODE:-false}
+      EVALFORGE_PROVIDER_ALLOW_PRIVATE_NETWORKS: ${EVALFORGE_PROVIDER_ALLOW_PRIVATE_NETWORKS:-true}
+      # Provider keys are read from the environment by name; set only those you use.
+      OPENAI_API_KEY: ${OPENAI_API_KEY:-}
+      ANTHROPIC_API_KEY: ${ANTHROPIC_API_KEY:-}
+      GEMINI_API_KEY: ${GEMINI_API_KEY:-}
+    ports:
+      - "127.0.0.1:8000:8000"
+    volumes:
+      - evalforge-data:/data
+    restart: unless-stopped
+
+volumes:
+  pgdata:
+  evalforge-data:
