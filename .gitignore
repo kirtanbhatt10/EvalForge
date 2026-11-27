@@ -36,3 +36,6 @@ web/coverage/
 .vscode/
 .DS_Store
 Thumbs.db
+
+# Built dashboard copied into the package for Docker images
+src/evalforge/server/static/
