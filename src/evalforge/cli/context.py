@@ -59,7 +59,7 @@ class State:
             raise ConfigurationError("No evalforge.yaml found. Run `evalforge init` first.")
         return self._config
 
-    def forge(self, project: str | None = None, *, sync: bool = True):  # type: ignore[no-untyped-def]
+    def forge(self, project: str | None = None, *, sync: bool = True):
         from evalforge.sdk.local import LocalEvalForge
 
         cfg = self.config()
@@ -74,7 +74,7 @@ class State:
         return forge
 
     def emit(
-        self, data: Any, human: Callable[[], None] | None = None, *, redact: bool = True
+        self, data: Any, human: Callable[[], object] | None = None, *, redact: bool = True
     ) -> None:
         """Print JSON (JSON mode) or run the human renderer.
 
