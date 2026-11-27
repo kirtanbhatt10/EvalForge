@@ -601,7 +601,11 @@ class ExperimentService:
         if ref == "latest":
             found = self.latest(project_id, status=completed, exclude=exclude)
         elif ref == "previous":
-            found = self.latest(project_id, status=completed, skip=1, exclude=exclude)
+            # "previous" = the run before the candidate; if the candidate is already
+            # excluded, the most recent remaining run is the previous one.
+            found = self.latest(
+                project_id, status=completed, skip=0 if exclude else 1, exclude=exclude
+            )
         elif ref == "latest-success":
             found = self.latest(project_id, status=completed, gate_passed=True, exclude=exclude)
             if found is None:  # no gated runs yet: fall back to any completed run
