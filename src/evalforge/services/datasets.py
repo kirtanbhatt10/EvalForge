@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import builtins
 from collections.abc import Iterator
 from typing import Any
 
@@ -60,7 +61,7 @@ class DatasetService:
         self,
         project: Project,
         name: str,
-        cases: list[TestCase],
+        cases: builtins.list[TestCase],
         *,
         description: str = "",
         kind: str = "general",
@@ -76,7 +77,9 @@ class DatasetService:
         self.add_version(ds, cases, note=note)
         return ds
 
-    def add_version(self, ds: Dataset, cases: list[TestCase], *, note: str = "") -> DatasetVersion:
+    def add_version(
+        self, ds: Dataset, cases: builtins.list[TestCase], *, note: str = ""
+    ) -> DatasetVersion:
         cases = validate_cases([c.model_dump() for c in cases])
         digest = content_hash(cases)
         latest = ds.versions[-1] if ds.versions else None
@@ -109,7 +112,9 @@ class DatasetService:
         self.s.refresh(ds)
         return version
 
-    def upsert(self, project: Project, name: str, cases: list[TestCase], **kw: Any) -> Dataset:
+    def upsert(
+        self, project: Project, name: str, cases: builtins.list[TestCase], **kw: Any
+    ) -> Dataset:
         ds = self.find(project, name)
         if ds is None:
             return self.create(project, name, cases, **kw)
@@ -129,7 +134,7 @@ class DatasetService:
             raise NotFoundError(f"dataset '{ref}' not found in '{project.slug}'")
         return ds
 
-    def list(self, project: Project) -> list[Dataset]:
+    def list(self, project: Project) -> builtins.list[Dataset]:
         return list(
             self.s.scalars(
                 select(Dataset)
@@ -167,7 +172,7 @@ class DatasetService:
         limit: int = 50,
         search: str | None = None,
         tag: str | None = None,
-    ) -> tuple[list[TestCase], int]:
+    ) -> tuple[builtins.list[TestCase], int]:
         q = select(TestCaseRow).where(TestCaseRow.version_id == version.id)
         if search:
             like = f"%{search.lower()}%"
