@@ -103,7 +103,7 @@ class RemoteEvalForge:
             "cases": [c.model_dump(mode="json") if isinstance(c, TestCase) else c for c in cases],
             **kw,
         }
-        return self._post("/datasets", payload)  # type: ignore[no-any-return]
+        return self._post("/datasets", payload)
 
     def evaluate(
         self,
@@ -149,7 +149,7 @@ class RemoteEvalForge:
             "/compare",
             {
                 "project_id": self.project_id,
-                "baseline": baseline,  # type: ignore[no-any-return]
+                "baseline": baseline,
                 "candidate": candidate,
             },
         )
@@ -158,7 +158,7 @@ class RemoteEvalForge:
         return self._post(
             "/traces",
             {
-                "project_id": self.project_id,  # type: ignore[no-any-return]
+                "project_id": self.project_id,
                 "trace": trace.model_dump(mode="json"),
             },
         )
