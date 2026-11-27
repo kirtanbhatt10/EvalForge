@@ -114,6 +114,25 @@ def revoke_key(key_id: str, ctx: Ctx, principal: AdminPrincipal) -> None:
     ctx.access.audit(principal.name, "apikey.revoke", target=key_id)
 
 
+@router.post("/demo/seed", status_code=202)
+def seed_demo(ctx: Ctx, principal: AdminPrincipal) -> dict[str, Any]:
+    """Run the demo scenarios into this server's database. Only available in demo mode;
+    the resulting project is labelled environment=demo."""
+    if not ctx.settings.demo_mode:
+        from evalforge.errors import AuthorizationError
+
+        raise AuthorizationError("demo seeding is only available when EVALFORGE_DEMO_MODE=true")
+    import tempfile
+    from pathlib import Path
+
+    from evalforge.demo.scenarios import run_all
+
+    workdir = Path(tempfile.mkdtemp(prefix="evalforge-demo-"))
+    url = ctx.settings.resolved_database_url()
+    ctx.jobs.submit("demo-seed", lambda: run_all(workdir, database_url=url))
+    return {"status": "seeding", "project": "evalforge-demo"}
+
+
 @router.get("/audit")
 def audit(
     ctx: Ctx,
