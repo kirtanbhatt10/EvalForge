@@ -82,7 +82,7 @@ def create_app(settings: Settings | None = None, *, database: Database | None = 
         log.warning("API authentication is DISABLED — only use this on localhost")
 
     @asynccontextmanager
-    async def lifespan(app: FastAPI):  # type: ignore[no-untyped-def]
+    async def lifespan(app: FastAPI):
         app.state.ctx = AppContext(
             settings=settings, db=db, jobs=JobManager(), access=AccessService(db)
         )
@@ -139,8 +139,8 @@ def create_app(settings: Settings | None = None, *, database: Database | None = 
             return FileResponse(dist / "index.html")
 
     # Middleware order: outermost added last.
-    app.add_middleware(RateLimitMiddleware, limiter=RateLimiter(settings.rate_limit_per_minute))  # type: ignore[arg-type]
-    app.add_middleware(BodySizeLimitMiddleware, max_bytes=settings.max_request_bytes)  # type: ignore[arg-type]
+    app.add_middleware(RateLimitMiddleware, limiter=RateLimiter(settings.rate_limit_per_minute))
+    app.add_middleware(BodySizeLimitMiddleware, max_bytes=settings.max_request_bytes)
     app.add_middleware(
         CORSMiddleware,
         allow_origins=settings.cors_origins,
@@ -148,5 +148,5 @@ def create_app(settings: Settings | None = None, *, database: Database | None = 
         allow_methods=["GET", "POST", "PUT", "PATCH", "DELETE"],
         allow_headers=["Authorization", "X-API-Key", "Content-Type"],
     )
-    app.add_middleware(SecurityHeadersMiddleware)  # type: ignore[arg-type]
+    app.add_middleware(SecurityHeadersMiddleware)
     return app
