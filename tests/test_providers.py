@@ -224,3 +224,22 @@ async def test_mock_system_match_models_prompt_changes():
     terse = await p.complete(req("refund?", system="Answer in five words max."))
     full = await p.complete(req("refund?", system="Be thorough."))
     assert terse.text == "Refunds: soon." and "business days" in full.text
+
+
+async def test_ssrf_guard_blocks_metadata_and_optional_private(monkeypatch):
+    from evalforge.providers.netguard import check_url
+
+    with pytest.raises(ConfigurationError, match="blocked"):
+        check_url("http://169.254.169.254/latest/meta-data/")
+    with pytest.raises(ConfigurationError, match="http or https"):
+        check_url("file:///etc/passwd")
+    check_url("http://127.0.0.1:11434")  # local providers allowed by default
+    monkeypatch.setenv("EVALFORGE_PROVIDER_ALLOW_PRIVATE_NETWORKS", "false")
+    with pytest.raises(ConfigurationError, match="private"):
+        check_url("http://127.0.0.1:11434")
+
+    p = build_provider(
+        ProviderSpec(name="h", type="http", options={"url": "http://169.254.169.254/latest"})
+    )
+    with pytest.raises(ConfigurationError):
+        await p.complete(req())
