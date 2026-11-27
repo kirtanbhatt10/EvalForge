@@ -36,6 +36,7 @@ from evalforge.services.reports import comparison_markdown, experiment_markdown,
 from evalforge.services.security import SecurityService
 from evalforge.services.traces import TraceService
 from evalforge.storage.db import Database
+from evalforge.tracing.models import Trace
 from evalforge.tracing.recorder import Tracer
 
 EvaluatorLike = Evaluator | dict[str, Any] | str
@@ -175,7 +176,7 @@ class LocalEvalForge:
             }
 
     def add_provider(self, name: str, type: str, **kw: Any) -> None:
-        spec = ProviderSpec(name=name, type=type, **kw)  # type: ignore[arg-type]
+        spec = ProviderSpec(name=name, type=type, **kw)
         with self.db.session() as s:
             ps = ProjectService(s)
             ps.upsert_provider(ps.get(self.project_id), spec)
@@ -419,7 +420,11 @@ class LocalEvalForge:
 
     def tracer(self) -> Tracer:
         """A tracer whose completed traces are stored in this project."""
-        return Tracer(sink=lambda t: self.traces.ingest(self.project_id, t))
+
+        def store(trace: Trace) -> None:
+            self.traces.ingest(self.project_id, trace)
+
+        return Tracer(sink=store)
 
     def export_report(self, experiment: str, fmt: str = "markdown") -> str:
         exp_id = self.experiments.resolve_ref(self.project_id, experiment)
