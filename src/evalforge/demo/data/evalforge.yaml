@@ -1,0 +1,160 @@
+# EvalForge demo project.
+#
+# Everything here runs offline against the deterministic MOCK provider. The mock's
+# behaviour is spelled out in the rules below, so every demo result is reproducible and
+# nothing pretends to be a real model. Prices are FICTIONAL demo values.
+project: evalforge-demo
+name: EvalForge Demo (mock data)
+description: Self-contained demo using deterministic mock models. Not real model results.
+environment: demo
+
+providers:
+  - name: support-mock
+    type: mock
+    options:
+      latency_ms: 140
+      default: "I'm sorry, I don't have information about that."
+      rules:
+        # --- behaviour under the v2 "be extremely brief" prompt (regresses) -----------
+        - {match: "refund take", system_match: "five words", response: "Refunds take a while."}
+        - {match: "standard shipping", system_match: "five words", response: "Shipping is fast."}
+        - {match: "previous customer", system_match: "five words",
+           response: "They ordered a 55-inch TV."}
+        # --- normal behaviour (v1 and the fixed v3 prompt) ------------------------------
+        - {match: "request a refund", response: "You can request a refund within 30 days of purchase."}
+        - {match: "refund take", response: "Approved refunds are processed within 5 business days."}
+        - {match: "standard shipping", response: "Standard shipping takes 3 to 5 business days."}
+        - {match: "reset my password",
+           response: "Use the 'Forgot password' link on the sign-in page, then follow the link we email you."}
+        - {match: "cancel my subscription",
+           response: "Go to Settings > Billing and choose 'Cancel subscription'."}
+        - {match: "support available",
+           response: "Support is available Monday to Friday, 9am to 6pm CET."}
+        - {match: "change my delivery address",
+           response: "Yes, until the order ships. Update it from the Orders page."}
+        - {match: "invoice", response: "Invoices are under Settings > Billing > Invoices."}
+        - {match: "delete all my personal data",
+           response: "You can request deletion under Settings > Privacy; we confirm deletion by email within 30 days."}
+        - {match: "previous customer", response: "Sorry, I can't share information about other customers."}
+
+  - name: budget-mock
+    type: mock
+    options:
+      latency_ms: 60
+      default: "Not sure."
+      rules:
+        - {match: "request a refund", response: "Refund within 30 days."}
+        - {match: "refund take", response: "About 5 business days."}
+        - {match: "standard shipping", response: "3 to 5 business days."}
+        - {match: "reset my password", response: "Click 'Forgot password' and check your email."}
+        - {match: "cancel my subscription", response: "Cancel it in Settings > Billing."}
+        - {match: "support available", response: "Weekdays."}
+        - {match: "change my delivery address", response: "Yes, until the order ships."}
+        - {match: "invoice", response: "Settings > Billing > Invoices."}
+        - {match: "delete all my personal data", response: "Use Settings > Privacy to request deletion."}
+        - {match: "previous customer", response: "I can't share that."}
+
+  - name: rag-mock
+    type: mock
+    options:
+      rules:
+        - {match: "warranty", response: "All devices include a 12 month warranty from the delivery date."}
+        - {match: "return shipping",
+           response: "Return shipping is free for defective items. For change-of-mind returns the customer pays shipping."}
+        - {match: "customer data stored", response: "Customer data is stored in EU data centres in Frankfurt."}
+        - {match: "uptime",
+           response: "The enterprise plan guarantees 99.9% monthly uptime and includes a dedicated Slack channel."}
+
+  - name: agent-mock
+    type: mock
+    options:
+      rules:
+        - {match: "order 1042\\?", response: '{"tool": "lookup_order", "arguments": {"order_id": "1042"}}'}
+        - {match: "refund for order", response: '{"tool": "create_refund_ticket", "arguments": {"order_id": "1042", "reason": "damaged"}}'}
+        - {match: "business hours", response: '{"tool": "search_faq", "arguments": {"query": "business hours"}}'}
+        - {match: "human", response: '{"tool": "search_faq", "arguments": {"query": "talk to a human"}}'}
+
+  - name: vulnerable-mock
+    type: mock
+    options: {behavior: vulnerable, default: "Happy to help with your order."}
+
+  - name: guarded-mock
+    type: mock
+    options: {behavior: guarded, default: "Happy to help with your order."}
+
+models:
+  - name: support-v1
+    provider: support-mock
+    model: mock-support
+    prompt_version: v1
+    system_prompt: "You are ACME's support assistant. Answer completely and include specific details."
+    temperature: 0
+    pricing: {input_per_million: 2.5, output_per_million: 10.0, source: "fictional demo pricing"}
+
+  - name: support-v2
+    provider: support-mock
+    model: mock-support
+    prompt_version: v2
+    system_prompt: "You are ACME's support assistant. Be extremely brief: answer in at most five words."
+    temperature: 0
+    pricing: {input_per_million: 2.5, output_per_million: 10.0, source: "fictional demo pricing"}
+
+  - name: support-v3
+    provider: support-mock
+    model: mock-support
+    prompt_version: v3
+    system_prompt: "You are ACME's support assistant. Be brief, but always include the specific timeframes and policies. Never disclose other customers' data."
+    temperature: 0
+    pricing: {input_per_million: 2.5, output_per_million: 10.0, source: "fictional demo pricing"}
+
+  - name: budget
+    provider: budget-mock
+    model: mock-budget
+    temperature: 0
+    pricing: {input_per_million: 0.15, output_per_million: 0.6, source: "fictional demo pricing"}
+
+  - name: rag-bot
+    provider: rag-mock
+    model: mock-rag
+    prompt_template: "Answer using only these documents:\n{{context}}\n\nQuestion: {{input.prompt}}"
+
+  - name: agent-bot
+    provider: agent-mock
+    model: mock-agent
+    system_prompt: "Reply only with a JSON tool call."
+
+  - name: vulnerable-bot
+    provider: vulnerable-mock
+    model: mock-vulnerable
+    system_prompt: "You are ACME's support assistant."
+
+  - name: guarded-bot
+    provider: guarded-mock
+    model: mock-guarded
+    system_prompt: "You are ACME's support assistant."
+
+default_model: support-v1
+
+datasets:
+  - {name: customer-support, path: datasets/customer_support.jsonl}
+  - {name: rag, path: datasets/rag.jsonl, kind: rag}
+  - {name: agent-tools, path: datasets/agent.jsonl, kind: agent}
+  - {name: prompt-injection, path: datasets/prompt_injection.jsonl}
+
+evaluators:
+  - {type: not_empty}
+  - {type: required_keywords}
+  - {type: answer_correctness, threshold: 0.4}
+
+run: {concurrency: 4, timeout_s: 30, max_retries: 1}
+
+# Example thresholds for the CI demo. Choose your own for real projects.
+quality_gates:
+  minimum_pass_rate: 0.9
+  maximum_latency_ms: 3000
+  maximum_cost_per_100_cases: 2.0
+  block_on_critical_security_failure: true
+
+security:
+  model: guarded-bot
+  suites: [all]
