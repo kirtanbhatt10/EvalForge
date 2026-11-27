@@ -241,9 +241,12 @@ async def demo_traces(forge: LocalEvalForge) -> int:
 
 
 async def run_all(
-    workdir: Path, home: Path | None = None, only: set[str] | None = None
+    workdir: Path,
+    home: Path | None = None,
+    only: set[str] | None = None,
+    database_url: str | None = None,
 ) -> list[ScenarioResult]:
-    forge = open_demo(workdir, home)
+    forge = open_demo(workdir, home, database_url)
     config = load_config(workdir / "evalforge.yaml")
     wanted = only or {"A", "B", "C", "D", "E"}
     results: list[ScenarioResult] = []
