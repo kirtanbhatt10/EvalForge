@@ -1,0 +1,27 @@
+{
+  "benchmark": "engine_overhead (mock provider, SQLite)",
+  "evalforge_version": "0.1.0",
+  "python": "3.13.18",
+  "platform": "Linux-6.18.44-fc-v880-x86_64-with-glibc2.39",
+  "results": [
+    {
+      "cases": 1000,
+      "concurrency": 16,
+      "seconds": 0.82,
+      "cases_per_second": 1212.2
+    },
+    {
+      "cases": 5000,
+      "concurrency": 16,
+      "seconds": 4.62,
+      "cases_per_second": 1083.3
+    },
+    {
+      "cases": 10000,
+      "concurrency": 16,
+      "seconds": 9.02,
+      "cases_per_second": 1108.8
+    }
+  ],
+  "peak_rss_mb": 139.5
+}
