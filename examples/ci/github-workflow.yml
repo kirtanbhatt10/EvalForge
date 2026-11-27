@@ -1,0 +1,31 @@
+# Copy to .github/workflows/evalforge.yml in your repository.
+# Requires evalforge.yaml (run `evalforge init`) with quality_gates configured.
+name: EvalForge
+
+on: [pull_request]
+
+permissions:
+  contents: read
+
+jobs:
+  evaluate:
+    runs-on: ubuntu-latest
+    env:
+      # Reference provider keys by name in evalforge.yaml (api_key_env); store values as secrets.
+      OPENAI_API_KEY: ${{ secrets.OPENAI_API_KEY }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - run: pip install evalforge
+      # Exit code 1 when a configured quality gate or the regression check fails.
+      - run: evalforge run --dataset regression.jsonl
+      - run: evalforge security scan --i-am-authorized --fail-on critical
+      - if: always()
+        run: evalforge report export latest -f markdown -o evalforge-report.md
+      - if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: evalforge-report
+          path: evalforge-report.md
