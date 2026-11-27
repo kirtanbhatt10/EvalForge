@@ -352,3 +352,21 @@ def test_remote_sdk_against_server(client):
     with tracer.trace("remote-agent") as t, t.tool("search"):
         pass
     assert client.get("/api/v1/traces", headers=H).json()["total"] == 1
+
+
+def test_demo_seed_only_in_demo_mode(tmp_path):
+    with make_client(tmp_path) as c:
+        assert c.post("/api/v1/demo/seed", headers=H).status_code == 403
+    with make_client(tmp_path, demo_mode=True) as c:
+        assert c.post("/api/v1/demo/seed", headers=H).status_code == 202
+        deadline = time.time() + 60
+        while time.time() < deadline:
+            projects = c.get("/api/v1/projects", headers=H).json()
+            demo = next((p for p in projects if p["slug"] == "evalforge-demo"), None)
+            if (
+                demo
+                and c.get(f"/api/v1/traces?project_id={demo['id']}", headers=H).json()["total"] == 4
+            ):
+                break
+            time.sleep(0.2)
+        assert demo and demo["environment"] == "demo"
