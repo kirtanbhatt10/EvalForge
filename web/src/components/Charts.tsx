@@ -42,7 +42,7 @@ export function EntityBars({ title, data, format, colorIndex, tickFormat }: {
           <BarChart data={rows} margin={{ top: 18, right: 8, bottom: 0, left: -12 }} barCategoryGap="28%">
             <CartesianGrid vertical={false} stroke="rgb(var(--line))" strokeDasharray="2 4" />
             <XAxis dataKey="name" {...axis} interval={0} />
-            <YAxis {...axis} tickFormatter={(v) => (tickFormat ?? format)(Number(v))} width={56} />
+            <YAxis {...axis} tickFormatter={(v) => (tickFormat ?? format)(Number(v))} width={64} />
             <Tooltip cursor={{ fill: "rgb(var(--raised))" }} content={<TooltipBox format={format} />} />
             <Bar dataKey="value" radius={[4, 4, 0, 0]} maxBarSize={44} isAnimationActive={false}
               label={{ position: "top", fontSize: 11, fill: "rgb(var(--ink))", formatter: (v: number) => format(v) }}>
@@ -69,7 +69,7 @@ export function TrendLine({ title, data, format, tickFormat }: {
           <LineChart data={data} margin={{ top: 8, right: 12, bottom: 0, left: -12 }}>
             <CartesianGrid vertical={false} stroke="rgb(var(--line))" strokeDasharray="2 4" />
             <XAxis dataKey="name" {...axis} hide={data.length > 12} />
-            <YAxis {...axis} tickFormatter={(v) => (tickFormat ?? format)(Number(v))} width={56} />
+            <YAxis {...axis} tickFormatter={(v) => (tickFormat ?? format)(Number(v))} width={64} />
             <Tooltip cursor={{ stroke: "rgb(var(--muted))", strokeDasharray: "3 3" }} content={<TooltipBox format={format} />} />
             <Line dataKey="value" stroke={colors[0]} strokeWidth={2} dot={{ r: 4, strokeWidth: 2, stroke: "rgb(var(--surface))" }}
               activeDot={{ r: 5 }} connectNulls isAnimationActive={false} />
