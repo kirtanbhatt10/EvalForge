@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import builtins
 from typing import Any
 
 from sqlalchemy import select
@@ -46,11 +47,11 @@ class RegressionService:
         self,
         experiment_id: str,
         *,
-        case_ids: list[str] | None = None,
+        case_ids: builtins.list[str] | None = None,
         suite: str = "default",
         baseline_experiment_id: str | None = None,
         reason: str = "",
-    ) -> list[dict[str, Any]]:
+    ) -> builtins.list[dict[str, Any]]:
         """Save failing (or explicitly listed) cases as permanent regression tests."""
         with self.db.session() as s:
             exp = s.get(Experiment, experiment_id)
@@ -126,7 +127,7 @@ class RegressionService:
             self._sync_dataset(s, exp.project_id, suite)
             return [case_dict(r) for r in saved]
 
-    def _sync_dataset(self, s, project_id: str, suite: str) -> None:  # type: ignore[no-untyped-def]
+    def _sync_dataset(self, s, project_id: str, suite: str) -> None:
         rows = s.scalars(
             select(RegressionCase)
             .where(RegressionCase.project_id == project_id, RegressionCase.suite == suite)
@@ -145,7 +146,7 @@ class RegressionService:
             note=f"{len(cases)} saved regression case(s)",
         )
 
-    def list(self, project_ref: str, suite: str | None = None) -> list[dict[str, Any]]:
+    def list(self, project_ref: str, suite: str | None = None) -> builtins.list[dict[str, Any]]:
         with self.db.session() as s:
             project = ProjectService(s).get(project_ref)
             q = select(RegressionCase).where(RegressionCase.project_id == project.id)
