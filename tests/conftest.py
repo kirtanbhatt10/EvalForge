@@ -1,3 +1,5 @@
+import os
+
 import pytest
 
 from evalforge.config import reset_settings_cache
@@ -5,6 +7,7 @@ from evalforge.core.models import ModelConfig, ProviderSpec, TestCase
 from evalforge.services.datasets import DatasetService
 from evalforge.services.projects import ProjectService
 from evalforge.storage.db import Database
+from evalforge.storage.models import Base
 
 GOOD_RULES = [
     {"match": "capital of france", "response": "Paris"},
@@ -52,9 +55,14 @@ def _isolated_env(tmp_path, monkeypatch):
 
 @pytest.fixture
 def db(tmp_path):
-    database = Database(f"sqlite:///{tmp_path / 'test.db'}")
+    # Set EVALFORGE_TEST_DATABASE_URL (e.g. postgresql+psycopg://...) to run against Postgres.
+    url = os.environ.get("EVALFORGE_TEST_DATABASE_URL") or f"sqlite:///{tmp_path / 'test.db'}"
+    database = Database(url)
+    if not url.startswith("sqlite"):
+        Base.metadata.drop_all(database.engine)
     database.create_all()
-    return database
+    yield database
+    database.engine.dispose()
 
 
 @pytest.fixture
