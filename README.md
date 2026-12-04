@@ -207,6 +207,50 @@ Real-provider throughput is dominated by the provider and is **NOT RUN** here; s
 - Multi-user accounts and SSO for the self-hosted server.
 - More security suites (multi-modal inputs, long-context indirect injection).
 
+## new readmap
+
+EvalForge is actively evolving toward a complete AI reliability, evaluation and security platform.
+
+### Reliability & Evaluation
+- [ ] Repeated evaluation runs with variance and confidence analysis.
+- [ ] LLM-as-a-judge calibration and agreement measurement.
+- [ ] Flaky test detection and regression stability analysis.
+- [ ] AI evaluation drift detection.
+- [ ] Human feedback and evaluator correction workflows.
+
+### Scalability & Infrastructure
+- [ ] Redis-backed distributed workers for multi-process execution.
+- [ ] Durable background jobs and resumable experiments.
+- [ ] OpenTelemetry OTLP trace import/export.
+- [ ] Provider-specific rate limiting and adaptive concurrency.
+- [ ] PostgreSQL query optimization and trace retention policies.
+
+### AI Security
+- [ ] Automated adversarial test generation.
+- [ ] Expanded multi-turn prompt injection testing.
+- [ ] Multimodal AI security testing.
+- [ ] PII and sensitive-data leakage detection.
+- [ ] Advanced agent tool-permission testing.
+- [ ] Security coverage and evidence reports.
+
+### Intelligence & Optimization
+- [ ] AI-powered failure classification and root-cause analysis.
+- [ ] Smart test dataset generation.
+- [ ] Model cost and performance optimization.
+- [ ] Prompt version management and A/B testing.
+- [ ] Shadow evaluation for production AI applications.
+
+### Developer Ecosystem
+- [ ] Plugin architecture for custom evaluators.
+- [ ] Extended provider integrations.
+- [ ] Webhook and notification integrations.
+- [ ] Multimodal evaluation support.
+- [ ] Team collaboration, SSO and advanced RBAC.
+- [ ] AI governance and audit reporting.
+
+Features are planned and may evolve based on community feedback and
+technical feasibility.
+
 ## Contributing
 
 Contributions are welcome. See [CONTRIBUTING.md](CONTRIBUTING.md) and, for
